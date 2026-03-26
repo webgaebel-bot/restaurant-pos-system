@@ -271,7 +271,7 @@ export default function OrderSession() {
                         variant="outline"
                         size="icon"
                         className="h-6 w-6"
-                        onClick={() => setNoteItemId(item.id) || setNoteText(item.notes || "")}
+                        onClick={() => { setNoteItemId(item.id); setNoteText(item.notes || ""); }}
                       >
                         <StickyNote className="h-3 w-3" />
                       </Button>
