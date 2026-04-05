@@ -31,56 +31,93 @@ export default function Login() {
       form.get("fullName") as string
     );
     if (error) toast.error(error.message);
-    else toast.success("Account created! Please check your email to verify.");
+    else toast.success("Account created! You can now sign in.");
     setLoading(false);
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-md shadow-xl border-0 bg-card">
-        <CardHeader className="text-center space-y-3">
-          <div className="mx-auto w-16 h-16 rounded-2xl bg-primary flex items-center justify-center">
-            <UtensilsCrossed className="w-8 h-8 text-primary-foreground" />
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background to-muted p-4">
+      <Card className="w-full max-w-md shadow-2xl border-0">
+        <CardHeader className="text-center space-y-4 pb-6">
+          <div className="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br from-primary to-primary/80 flex items-center justify-center shadow-lg">
+            <UtensilsCrossed className="w-10 h-10 text-primary-foreground" />
           </div>
-          <CardTitle className="text-2xl font-display">Restaurant POS</CardTitle>
-          <CardDescription>Sign in to manage your restaurant</CardDescription>
+          <div className="space-y-1">
+            <CardTitle className="text-3xl font-display font-bold">Restaurant POS</CardTitle>
+            <CardDescription className="text-base">Sign in to manage your restaurant</CardDescription>
+          </div>
         </CardHeader>
         <CardContent>
-          <Tabs defaultValue="login">
-            <TabsList className="grid w-full grid-cols-2">
+          <Tabs defaultValue="login" className="w-full">
+            <TabsList className="grid w-full grid-cols-2 mb-6">
               <TabsTrigger value="login">Login</TabsTrigger>
               <TabsTrigger value="signup">Sign Up</TabsTrigger>
             </TabsList>
-            <TabsContent value="login">
-              <form onSubmit={handleLogin} className="space-y-4 mt-4">
+            <TabsContent value="login" className="space-y-4">
+              <form onSubmit={handleLogin} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="login-email">Email</Label>
-                  <Input id="login-email" name="email" type="email" required placeholder="staff@restaurant.com" />
+                  <Input 
+                    id="login-email" 
+                    name="email" 
+                    type="email" 
+                    required 
+                    placeholder="Enter your email"
+                    className="h-11"
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="login-password">Password</Label>
-                  <Input id="login-password" name="password" type="password" required placeholder="••••••••" />
+                  <Input 
+                    id="login-password" 
+                    name="password" 
+                    type="password" 
+                    required 
+                    placeholder="Enter your password"
+                    className="h-11"
+                  />
                 </div>
-                <Button type="submit" className="w-full" disabled={loading}>
+                <Button type="submit" className="w-full h-11 text-base" disabled={loading}>
                   {loading ? "Signing in..." : "Sign In"}
                 </Button>
               </form>
             </TabsContent>
-            <TabsContent value="signup">
-              <form onSubmit={handleSignUp} className="space-y-4 mt-4">
+            <TabsContent value="signup" className="space-y-4">
+              <form onSubmit={handleSignUp} className="space-y-4">
                 <div className="space-y-2">
                   <Label htmlFor="signup-name">Full Name</Label>
-                  <Input id="signup-name" name="fullName" required placeholder="John Doe" />
+                  <Input 
+                    id="signup-name" 
+                    name="fullName" 
+                    required 
+                    placeholder="Enter your full name"
+                    className="h-11"
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="signup-email">Email</Label>
-                  <Input id="signup-email" name="email" type="email" required placeholder="staff@restaurant.com" />
+                  <Input 
+                    id="signup-email" 
+                    name="email" 
+                    type="email" 
+                    required 
+                    placeholder="Enter your email"
+                    className="h-11"
+                  />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="signup-password">Password</Label>
-                  <Input id="signup-password" name="password" type="password" required minLength={6} placeholder="••••••••" />
+                  <Input 
+                    id="signup-password" 
+                    name="password" 
+                    type="password" 
+                    required 
+                    minLength={6} 
+                    placeholder="Create a password"
+                    className="h-11"
+                  />
                 </div>
-                <Button type="submit" className="w-full" disabled={loading}>
+                <Button type="submit" className="w-full h-11 text-base" disabled={loading}>
                   {loading ? "Creating account..." : "Create Account"}
                 </Button>
               </form>

@@ -9,8 +9,12 @@ import Login from "@/pages/Login";
 import Tables from "@/pages/Tables";
 import Orders from "@/pages/Orders";
 import OrderSession from "@/pages/OrderSession";
+import KitchenDisplay from "@/pages/KitchenDisplay";
+import Reservations from "@/pages/Reservations";
 import MenuManagement from "@/pages/admin/MenuManagement";
+import InventoryManagement from "@/pages/admin/Inventory";
 import Reports from "@/pages/admin/Reports";
+import StaffManagement from "@/pages/admin/Staff";
 import AdminSettings from "@/pages/admin/Settings";
 import NotFound from "@/pages/NotFound";
 
@@ -40,8 +44,12 @@ function AppRoutes() {
       <Route path="/" element={<ProtectedRoute><Tables /></ProtectedRoute>} />
       <Route path="/orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
       <Route path="/order/:orderId" element={<ProtectedRoute><OrderSession /></ProtectedRoute>} />
+      <Route path="/reservations" element={<ProtectedRoute><Reservations /></ProtectedRoute>} />
+      <Route path="/kitchen" element={<ProtectedRoute><KitchenDisplay /></ProtectedRoute>} />
       <Route path="/admin/menu" element={<ProtectedRoute><AdminRoute><MenuManagement /></AdminRoute></ProtectedRoute>} />
+      <Route path="/admin/inventory" element={<ProtectedRoute><AdminRoute><InventoryManagement /></AdminRoute></ProtectedRoute>} />
       <Route path="/admin/reports" element={<ProtectedRoute><AdminRoute><Reports /></AdminRoute></ProtectedRoute>} />
+      <Route path="/admin/staff" element={<ProtectedRoute><AdminRoute><StaffManagement /></AdminRoute></ProtectedRoute>} />
       <Route path="/admin/settings" element={<ProtectedRoute><AdminRoute><AdminSettings /></AdminRoute></ProtectedRoute>} />
       <Route path="*" element={<NotFound />} />
     </Routes>

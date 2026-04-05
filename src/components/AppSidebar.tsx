@@ -6,6 +6,10 @@ import {
   UtensilsCrossed,
   LogOut,
   ChefHat,
+  Monitor,
+  Calendar,
+  Package,
+  Users,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation } from "react-router-dom";
@@ -27,11 +31,15 @@ import { Button } from "@/components/ui/button";
 const mainItems = [
   { title: "Tables", url: "/", icon: LayoutGrid },
   { title: "Orders", url: "/orders", icon: ClipboardList },
+  { title: "Reservations", url: "/reservations", icon: Calendar },
+  { title: "Kitchen", url: "/kitchen", icon: Monitor },
 ];
 
 const adminItems = [
   { title: "Menu", url: "/admin/menu", icon: ChefHat },
+  { title: "Inventory", url: "/admin/inventory", icon: Package },
   { title: "Reports", url: "/admin/reports", icon: BarChart3 },
+  { title: "Staff", url: "/admin/staff", icon: Users },
   { title: "Settings", url: "/admin/settings", icon: Settings },
 ];
 

@@ -10,9 +10,10 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, Plus, Minus, Trash2, StickyNote, Receipt } from "lucide-react";
+import { ArrowLeft, Plus, Minus, Trash2, StickyNote, Receipt, CreditCard, Clock, ChefHat, CheckCircle, Utensils } from "lucide-react";
 import { toast } from "sonner";
 import { BillPreview } from "@/components/BillPreview";
+import { PaymentDialog } from "@/components/PaymentDialog";
 
 export default function OrderSession() {
   const { orderId } = useParams<{ orderId: string }>();
@@ -23,6 +24,7 @@ export default function OrderSession() {
   const [noteText, setNoteText] = useState("");
   const [discount, setDiscount] = useState(0);
   const [showBill, setShowBill] = useState(false);
+  const [showPaymentDialog, setShowPaymentDialog] = useState(false);
 
   useRealtimeSubscription("order_items", ["order-items", orderId!]);
 
@@ -178,6 +180,8 @@ export default function OrderSession() {
         discount={discount}
         total={total}
         restaurantName={settings?.restaurant_name ?? "Restaurant"}
+        orderId={orderId}
+        paymentStatus={order?.payment_status}
         onBack={() => setShowBill(false)}
         onComplete={() => completeOrder.mutate()}
       />
@@ -252,6 +256,26 @@ export default function OrderSession() {
           </CardTitle>
         </CardHeader>
         <CardContent className="flex-1 flex flex-col overflow-hidden">
+          {/* Payment Status */}
+          {order && (
+            <div className="flex items-center justify-between mb-3 px-1">
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-muted-foreground">Payment:</span>
+                <Badge 
+                  variant={order.payment_status === "paid" ? "default" : order.payment_status === "partial" ? "secondary" : "outline"}
+                  className={order.payment_status === "paid" ? "bg-green-100 text-green-700 hover:bg-green-100" : ""}
+                >
+                  {order.payment_status === "paid" ? "Paid" : order.payment_status === "partial" ? "Partial" : "Pending"}
+                </Badge>
+              </div>
+              {order.amount_paid > 0 && (
+                <span className="text-sm text-muted-foreground">
+                  Paid: {formatPKR(Number(order.amount_paid))}
+                </span>
+              )}
+            </div>
+          )}
+
           <ScrollArea className="flex-1 -mx-1 px-1">
             {(!orderItems || orderItems.length === 0) ? (
               <p className="text-sm text-muted-foreground text-center py-8">No items added yet</p>
@@ -260,7 +284,10 @@ export default function OrderSession() {
                 {orderItems.map((item) => (
                   <div key={item.id} className="flex items-start gap-2 p-2 rounded-md bg-muted/50">
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium truncate">{item.item_name}</p>
+                      <div className="flex items-center gap-2">
+                        <p className="text-sm font-medium truncate">{item.item_name}</p>
+                        <ItemStatusBadge status={item.status || "pending"} />
+                      </div>
                       <p className="text-xs text-muted-foreground">{formatPKR(Number(item.item_price))} each</p>
                       {item.notes && (
                         <p className="text-xs text-primary mt-0.5 italic">📝 {item.notes}</p>
@@ -346,14 +373,70 @@ export default function OrderSession() {
 
           <div className="flex gap-2 mt-4">
             <Button className="flex-1" onClick={() => setShowBill(true)} disabled={!orderItems?.length}>
-              View Bill
+              <Receipt className="w-4 h-4 mr-2" />
+              Bill
             </Button>
-            <Button variant="destructive" className="flex-1" onClick={() => completeOrder.mutate()} disabled={!orderItems?.length}>
+            <Button 
+              variant="secondary" 
+              className="flex-1" 
+              onClick={() => setShowPaymentDialog(true)} 
+              disabled={!orderItems?.length}
+            >
+              <CreditCard className="w-4 h-4 mr-2" />
+              Pay
+            </Button>
+            <Button 
+              variant="destructive" 
+              className="flex-1" 
+              onClick={() => completeOrder.mutate()} 
+              disabled={!orderItems?.length || order?.payment_status !== "paid"}
+            >
               Complete
             </Button>
           </div>
         </CardContent>
       </Card>
+
+      {/* Payment Dialog */}
+      {showPaymentDialog && order && (
+        <PaymentDialog
+          orderId={orderId!}
+          total={total}
+          amountPaid={Number(order.amount_paid || 0)}
+          onClose={() => setShowPaymentDialog(false)}
+          onComplete={() => {
+            setShowPaymentDialog(false);
+            completeOrder.mutate();
+          }}
+        />
+      )}
     </div>
+  );
+}
+
+function ItemStatusBadge({ status }: { status: string }) {
+  const getStatusConfig = (s: string) => {
+    switch (s) {
+      case "pending":
+        return { icon: Clock, color: "bg-yellow-100 text-yellow-700", label: "Pending" };
+      case "preparing":
+        return { icon: ChefHat, color: "bg-blue-100 text-blue-700", label: "Preparing" };
+      case "ready":
+        return { icon: CheckCircle, color: "bg-green-100 text-green-700", label: "Ready" };
+      case "served":
+        return { icon: Utensils, color: "bg-gray-100 text-gray-700", label: "Served" };
+      default:
+        return { icon: Clock, color: "bg-yellow-100 text-yellow-700", label: "Pending" };
+    }
+  };
+
+  const config = getStatusConfig(status);
+  const Icon = config.icon;
+
+  return (
+    <Badge variant="outline" className={`${config.color} text-xs px-1.5 py-0`}>
+      <Icon className="w-3 h-3 mr-1" />
+      {config.label}
+    </Badge>
   );
 }

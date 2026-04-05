@@ -1,6 +1,15 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import type { User, Session } from "@supabase/supabase-js";
+import { supabase, dummyUsers } from "@/lib/dummyData";
+
+interface User {
+  id: string;
+  email: string;
+  user_metadata?: { full_name?: string };
+}
+
+interface Session {
+  user: User;
+}
 
 interface AuthContextType {
   user: User | null;
@@ -22,58 +31,69 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAdmin, setIsAdmin] = useState(false);
   const [profile, setProfile] = useState<{ full_name: string } | null>(null);
 
-  const fetchUserData = async (userId: string) => {
-    const [rolesRes, profileRes] = await Promise.all([
-      supabase.from("user_roles").select("role").eq("user_id", userId),
-      supabase.from("profiles").select("full_name").eq("user_id", userId).single(),
-    ]);
-    setIsAdmin(rolesRes.data?.some((r) => r.role === "admin") ?? false);
-    setProfile(profileRes.data ?? null);
+  const fetchUserData = (userId: string) => {
+    const dummyUser = dummyUsers.find(u => u.id === userId);
+    if (dummyUser) {
+      setIsAdmin(dummyUser.role === "admin");
+      setProfile({ full_name: dummyUser.full_name });
+    }
   };
 
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
-        setSession(session);
-        setUser(session?.user ?? null);
-        if (session?.user) {
-          setTimeout(() => fetchUserData(session.user.id), 0);
-        } else {
-          setIsAdmin(false);
-          setProfile(null);
-        }
-        setLoading(false);
+    // Check localStorage for saved session
+    const savedSession = localStorage.getItem("pos_session");
+    if (savedSession) {
+      try {
+        const parsed = JSON.parse(savedSession);
+        setSession(parsed);
+        setUser(parsed.user);
+        fetchUserData(parsed.user.id);
+      } catch (e) {
+        localStorage.removeItem("pos_session");
       }
-    );
-
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        fetchUserData(session.user.id);
-      }
-      setLoading(false);
-    });
-
-    return () => subscription.unsubscribe();
+    }
+    setLoading(false);
   }, []);
 
   const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    return { error: error as Error | null };
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    
+    if (error) {
+      return { error: new Error(error.message) };
+    }
+    
+    if (data?.session) {
+      const session = { user: data.session.user };
+      localStorage.setItem("pos_session", JSON.stringify(session));
+      setSession(session);
+      setUser(data.session.user);
+      fetchUserData(data.session.user.id);
+    }
+    
+    return { error: null };
   };
 
   const signUp = async (email: string, password: string, fullName: string) => {
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: { data: { full_name: fullName } },
     });
-    return { error: error as Error | null };
+    
+    if (error) {
+      return { error: new Error(error.message) };
+    }
+    
+    return { error: null };
   };
 
   const signOut = async () => {
     await supabase.auth.signOut();
+    localStorage.removeItem("pos_session");
+    setUser(null);
+    setSession(null);
+    setIsAdmin(false);
+    setProfile(null);
   };
 
   return (
