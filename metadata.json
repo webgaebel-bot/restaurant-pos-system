@@ -1,0 +1,6 @@
+{
+  "name": "Restaurant POS System",
+  "description": "Modern Restaurant POS system for managing tables, orders, billing, and sales reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
